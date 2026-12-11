@@ -59,7 +59,9 @@ async function githubError(response) {
   throw Error("GitHub could not save the question bank. Try again.");
 }
 export async function loadBank(token) {
-  const response=await fetch(endpoint+"?ref=main",{headers:headers(token),cache:"no-store"});
+  // A fresh URL also bypasses shared HTTP caches after a CSV commit.
+  const version=Date.now();
+  const response=await fetch(endpoint+"?ref=main&v="+version,{headers:headers(token),cache:"no-store"});
   if (response.ok) {
     const file=await response.json();
     if(file.encoding==="base64") {
@@ -69,7 +71,7 @@ export async function loadBank(token) {
     if(token) throw Error("This bank is too large for the in-game editor. Edit the CSV on GitHub.");
   } else if(token) await githubError(response);
   // The raw file also works when a venue shares an anonymous GitHub API rate limit.
-  const raw=await fetch("https://raw.githubusercontent.com/"+repo+"/main/"+path,{cache:"no-store"});
+  const raw=await fetch("https://raw.githubusercontent.com/"+repo+"/main/"+path+"?v="+version,{cache:"no-store"});
   if(!raw.ok) throw Error("Could not load the question bank from GitHub.");
   return {sets:readCSV(await raw.text())};
 }
