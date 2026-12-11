@@ -14,7 +14,7 @@ Each CSV row holds one answer. Use the same set name, stage, round number, and q
 
 Select **New set** to write questions or **Import questions** to load a Famf JSON file. Use **Edit questions** to change the current set. Select **Start Round 1**, then select answers as the teams guess. Award the round to a team with **Gets Points**. Use **Undo points** to correct an award.
 
-Select **Test sound** on the control laptop. The test plays a chime through the laptop's selected audio output. **Game sounds** switches the game cues on or off.
+Select **Test ringer** or **Test buzzer** on the control laptop. The board plays the original [Friendly Feud recordings](https://github.com/joshzcold/Friendly-Feud/tree/23ff44744bb9fe1241023961e1772bc311f7f96f/public) through the laptop’s selected audio output. A correct answer or a points award plays the ringer. A strike plays the buzzer. The browser loads the clips from GitHub when you first interact with the controls. **Game sounds** switches game cues on or off.
 
 **Export questions** saves the current set to a JSON file. **Copy game link** creates a link to a snapshot of that one set.
 

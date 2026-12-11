@@ -9,7 +9,7 @@ import AwardNotice from "./Audience/AwardNotice";
 import GameDisplay from "./Host/GameDisplay";
 import Editor from "./Editor";
 import {QuestionBank, SaveSet} from "./QuestionBank";
-import {enableSound, playCue} from "./sound";
+import {enableSound, playCue, stopSound} from "./sound";
 import {applyAction, clockValue, key, newGame, readSession} from "./session";
 import {makeGameLink, parseDeck, questionSet, readGameLink} from "./deck";
 import "@fontsource/oswald/latin-400.css";
@@ -61,7 +61,12 @@ function App(){
   const [preferredName,preferSet]=useState(game.bankName || "");
   const [muted,setMuted]=useState(() => localStorage.getItem(key+":mute")==="yes");
   const [soundStatus,setSoundStatus]=useState("");
-  function soundError(error) { setSoundStatus(error.message || "Select Test sound to enable audio."); }
+  function soundError(error) { setSoundStatus(error.message || "Select Test ringer or Test buzzer to enable audio."); }
+  async function previewCue(action, label) {
+    try {
+      if (await playCue(action)) setSoundStatus(label + " played through this laptop’s audio output.");
+    } catch (error) { soundError(error); }
+  }
   function play(action) {
     if (!muted) void playCue(action).catch(soundError);
   }
@@ -167,12 +172,11 @@ function App(){
       <button type="button" aria-pressed={!muted} onClick={()=>{
         localStorage.setItem(key+":mute",muted?"no":"yes");
         setMuted(!muted);setSoundStatus("");
-        if (muted) void playCue("test").catch(soundError);
+        if (muted) void playCue("reveal").catch(soundError);
+        else stopSound();
       }}>{muted ? "Off" : "On"}</button>
-      <button type="button" onClick={async()=>{
-        try {await playCue("test");setSoundStatus("Test chime played through this laptop’s audio output.");}
-        catch (err) {soundError(err);}
-      }}>Test sound</button>
+      <button type="button" onClick={()=>previewCue("reveal","Ringer")}>Test ringer</button>
+      <button type="button" onClick={()=>previewCue("mistake","Buzzer")}>Test buzzer</button>
       <span role="status">{soundStatus}</span>
     </section>
     <div className="teams">{game.teams.map((team,i)=><section key={i}><label>Team {i+1}<input aria-label={"Team "+(i+1)+" name"} value={team.name} onChange={e=>updateTeam(i,"name",e.target.value)}/></label>
