@@ -5,7 +5,7 @@ const repo = "AravTewari/family-game-board";
 const path = "question-bank.csv";
 const endpoint = "https://api.github.com/repos/" + repo + "/contents/" + path;
 export const bankPage = "https://github.com/" + repo + "/blob/main/" + path;
-export const tokenPage = "https://github.com/settings/personal-access-tokens/new?name=Family+Game+Board&target_name=AravTewari&contents=write";
+export const tokenPage = "https://github.com/settings/personal-access-tokens/new?name=Friendly+Feud&target_name=AravTewari&contents=write";
 const fields = ["set","stage","round","question","multiplier","answer","points","timer_1","timer_2"];
 function integer(value, min, fallback) {
   if (value === "" && fallback !== undefined) return fallback;

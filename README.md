@@ -1,4 +1,4 @@
-# Family Game Board
+# Friendly Feud
 
 Open [the game](https://aravtewari.github.io/family-game-board/). The controls open first. Select **Open audience board** to open a second window in the same browser. Move it to the portrait display. Double-click the board for full screen.
 

@@ -4,7 +4,7 @@ export function newGame(deck, teamNames = ["Sunflowers","Sea Otters"]) {
   const clean = parseDeck(deck);
   const final = () => clean.final_round.map(q => ({...q, selection:-1, points:0,input:"",revealed:false}));
   return {
-    ...clean, final_round:final(), final_round_2:final(), title:true, title_text:"Family",
+    ...clean, final_round:final(), final_round_2:final(), title:true, title_text:"Friendly",
     teams:teamNames.map(name=>({name,points:0,mistakes:0})), round:0,
     point_tracker:clean.rounds.map(()=>0), point_awards:[], score_revision:0,
     is_final_round:false, is_final_second:false, hide_first_round:false, settings:{theme:"default",hide_questions:false},
@@ -13,7 +13,10 @@ export function newGame(deck, teamNames = ["Sunflowers","Sea Otters"]) {
 }
 export function readSession() {
   const data = localStorage.getItem(key);
-  return data ? JSON.parse(data) : newGame(sample);
+  if (!data) return newGame(sample);
+  const game = JSON.parse(data);
+  if (game.title_text === "Family") game.title_text = "Friendly";
+  return game;
 }
 export function clockValue(clock) {
   return clock.end ? Math.max(0, Math.ceil((clock.end-Date.now())/1000)) : clock.left;

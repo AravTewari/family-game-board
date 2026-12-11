@@ -21,9 +21,8 @@ function Scores({ teams }: { teams: Team[] }) {
 }
 
 export function Masthead({ label }: { label?: string }) {
-  const { t } = useTranslation();
   return <header className="aud-masthead">
-    <span className="aud-wordmark"><i aria-hidden="true" />Family Game Board</span>
+    <span className="aud-wordmark"><i aria-hidden="true" />Friendly Feud</span>
     {label && <span className="aud-label">{label}</span>}
   </header>;
 }
@@ -35,10 +34,10 @@ export default function Board({ game }: { game: Game }) {
     return <main className="aud-page aud-title">
       <div className="aud-title-art">
         <div className="aud-orbit" aria-hidden="true" />
-        {game.settings.logo_url ? <img className="aud-title-image" id="titleLogoUserUploaded" src={game.settings.logo_url} alt={game.title_text || t("feud")} /> :
+        {game.settings.logo_url ? <img className="aud-title-image" id="titleLogoUserUploaded" src={game.settings.logo_url} alt={game.title_text ? game.title_text + " Feud" : "Friendly Feud"} /> :
           <div className="aud-title-type" id="titleLogoImg">
-            <FittedText className="aud-title-first" text={game.title_text || "Family"} />
-            <FittedText className="aud-title-last" text="Game Board" />
+            <FittedText className="aud-title-first" text={game.title_text || "Friendly"} />
+            <FittedText className="aud-title-last" text="Feud" />
           </div>}
       </div>
       <Scores teams={game.teams} />

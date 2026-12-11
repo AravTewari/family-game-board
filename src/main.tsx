@@ -152,7 +152,7 @@ function App(){
     const fresh=structuredClone(latest.current);fresh.teams[i][field]=value;persist(fresh);
   }
   return <main className="desk">
-    <header className="desk-head"><div><span className="wordmark">Family Game Board</span><h1>Game controls</h1></div>
+    <header className="desk-head"><div><span className="wordmark">Friendly Feud</span><h1>Game controls</h1></div>
     <button className="launch" id="openGameWindowButton" onClick={openBoard}>Open audience board <span aria-hidden="true">↗</span></button></header>
     {saveDialog}
     <QuestionBank preferredName={preferredName} changed={bankRevision} onPlay={(deck,name)=>replace(deck,false,name)}
@@ -187,5 +187,5 @@ function App(){
     <footer><button onClick={()=>replace(questionSet(game),false,game.bankName)}>Restart this game</button></footer>
   </main>;
 }
-document.title=audience?"Family Game Board · Audience":"Family Game Board · Controls";
+document.title=audience?"Friendly Feud · Audience":"Friendly Feud · Controls";
 createRoot(document.getElementById("root")).render(<App/>);
