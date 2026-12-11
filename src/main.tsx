@@ -8,6 +8,8 @@ import FinalBoard from "./Audience/FinalBoard";
 import AwardNotice from "./Audience/AwardNotice";
 import GameDisplay from "./Host/GameDisplay";
 import Editor from "./Editor";
+import {QuestionBank, SaveSet} from "./QuestionBank";
+import {enableSound, playCue} from "./sound";
 import {applyAction, clockValue, key, newGame, readSession} from "./session";
 import {makeGameLink, parseDeck, questionSet, readGameLink} from "./deck";
 import "@fontsource/oswald/latin-400.css";
@@ -19,20 +21,6 @@ import "./Audience/board.css";
 i18n.use(initReactI18next).init({lng:"en",resources:{en:{translation:english}},interpolation:{escapeValue:false}});
 const audience = new URLSearchParams(location.search).has("audience");
 const blank = {rounds:[{question:"",multiply:1,answers:[{ans:"",pnt:0}]}],final_round:[],final_round_timers:[20,25]};
-let sound;
-function cue(action) {
-  const tones = {reveal:[523,784],final_reveal:[523,784],final_submit:[659,880],award_points:[523,659,784],mistake:[156],show_mistake:[156],duplicate:[220,220],timer_complete:[392,294]};
-  if (!tones[action]) return;
-  try {
-    sound ??= new AudioContext();
-    void sound.resume().catch(()=>{});
-    tones[action].forEach((freq,i)=>{
-      const osc = sound.createOscillator(), gain = sound.createGain(), time = sound.currentTime+i*0.1;
-      osc.frequency.value=freq; gain.gain.setValueAtTime(0.07,time); gain.gain.exponentialRampToValueAtTime(0.001,time+0.19);
-      osc.connect(gain);gain.connect(sound.destination);osc.start(time);osc.stop(time+0.2);
-    });
-  } catch {}
-}
 function Audience({game,now}) {
   const revision = useRef(game.score_revision), strikeID = useRef(game.strike?.id);
   const [award,setAward] = useState(null), [strike,setStrike] = useState(null);
@@ -68,7 +56,25 @@ function App(){
   const latest=useRef(game);
   const [editor,setEditor]=useState(null), [message,say]=useState(""), [link,setLink]=useState("");
   const [now,setNow]=useState(clockValue(game.clock));
-  const file=useRef(null);
+  const file=useRef(null),credential=useRef("");
+  const [pending,setPending]=useState(null),[bankRevision,refreshBank]=useState(0);
+  const [preferredName,preferSet]=useState(game.bankName || "");
+  const [muted,setMuted]=useState(() => localStorage.getItem(key+":mute")==="yes");
+  const [soundStatus,setSoundStatus]=useState("");
+  function soundError(error) { setSoundStatus(error.message || "Select Test sound to enable audio."); }
+  function play(action) {
+    if (!muted) void playCue(action).catch(soundError);
+  }
+  useEffect(() => {
+    if (audience || muted) return;
+    const unlock = () => { void enableSound().catch(soundError); };
+    document.addEventListener("click", unlock, {once:true});
+    document.addEventListener("keydown", unlock, {once:true});
+    return () => {
+      document.removeEventListener("click",unlock);
+      document.removeEventListener("keydown",unlock);
+    };
+  },[muted]);
   function display(g){latest.current=g;setGame(g);}
   function persist(g){
     localStorage.setItem(key,JSON.stringify(g));
@@ -77,9 +83,9 @@ function App(){
   function dispatch(event){
     const updated=applyAction(structuredClone(latest.current),event);
     if(updated) persist(updated);
-    cue(event.action);
+    if (event.action !== "award_points" || updated) play(event.action);
   }
-  function replace(deck, fromLink = false){
+  function replace(deck, fromLink = false, bankName = ""){
     const current = latest.current;
     const gameInProgress = !current.title || current.point_awards.length > 0 ||
       current.point_tracker.some(Boolean) || current.teams.some(team => team.points > 0);
@@ -87,7 +93,7 @@ function App(){
       JSON.stringify(deck) !== JSON.stringify(questionSet(current));
     if ((gameInProgress || replacesSavedSet) &&
         !confirm("Load these questions and replace the current game on this laptop?")) return false;
-    persist(newGame(deck,latest.current.teams.map(t=>t.name)));
+    persist({...newGame(deck,latest.current.teams.map(t=>t.name)),bankName});
     setLink("");setEditor(null);say("Questions loaded.");return true;
   }
   useEffect(()=>{
@@ -110,9 +116,17 @@ function App(){
     }
     tick(); if(!game.clock.end)return;
     const id=setInterval(tick,180);return ()=>clearInterval(id);
-  },[game.clock.end,game.clock.left]);
+  },[game.clock.end,game.clock.left,muted]);
   if(audience) return <Audience game={game} now={now}/>;
-  if(editor) return <Editor initial={editor} onSave={replace} onCancel={()=>setEditor(null)}/>;
+  const saveDialog=pending && <SaveSet deck={pending.deck} initialName={pending.name} credential={credential}
+    onClose={()=>setPending(null)} onSaved={name=>{
+      if(!editor) persist({...latest.current,bankName:name});
+      setPending(null); preferSet(name); refreshBank(n=>n+1);
+      if(editor) setEditor(null);
+      say("Saved “"+name+"” to the question bank. Select it to play.");
+    }}/>;
+  if(editor) return <><Editor initial={editor.deck} onSave={deck=>replace(deck,false,editor.name)}
+    onPublish={deck=>setPending({deck,name:editor.name})} onCancel={()=>setEditor(null)}/>{saveDialog}</>;
   function openBoard(){
     const win=window.open("?audience","family-game-audience","popup,width=540,height=860");
     if(win)win.focus();else say("Allow pop-ups for this site, then open the audience board.");
@@ -135,8 +149,11 @@ function App(){
   return <main className="desk">
     <header className="desk-head"><div><span className="wordmark">Family Game Board</span><h1>Game controls</h1></div>
     <button className="launch" id="openGameWindowButton" onClick={openBoard}>Open audience board <span aria-hidden="true">↗</span></button></header>
+    {saveDialog}
+    <QuestionBank preferredName={preferredName} changed={bankRevision} onPlay={(deck,name)=>replace(deck,false,name)}
+      onSave={()=>setPending({deck:questionSet(game),name:game.bankName || ""})}/>
     <section className="setup"><h2>Questions</h2><div className="tools">
-      <button onClick={()=>setEditor(questionSet(game))}>Edit questions</button><button onClick={()=>setEditor(blank)}>New set</button>
+      <button onClick={()=>setEditor({deck:questionSet(game),name:game.bankName || ""})}>Edit questions</button><button onClick={()=>setEditor({deck:blank,name:""})}>New set</button>
       <button onClick={()=>file.current.click()}>Import questions</button>
       <input hidden ref={file} type="file" id="gamePickerFileUpload" accept=".json,application/json" onChange={async e=>{
         const item=e.target.files[0];e.target.value="";if(!item)return;
@@ -145,12 +162,25 @@ function App(){
       <button onClick={download}>Export questions</button><button onClick={copyLink}>Copy game link</button>
     </div>{message && <p className="feedback" role="status">{message}</p>}
     {link && <input className="share" aria-label="Game link with questions" readOnly value={link} onFocus={e=>e.target.select()}/>}</section>
+    <section className="sound-tools" aria-label="Sound controls">
+      <strong>Game sounds</strong>
+      <button type="button" aria-pressed={!muted} onClick={()=>{
+        localStorage.setItem(key+":mute",muted?"no":"yes");
+        setMuted(!muted);setSoundStatus("");
+        if (muted) void playCue("test").catch(soundError);
+      }}>{muted ? "Off" : "On"}</button>
+      <button type="button" onClick={async()=>{
+        try {await playCue("test");setSoundStatus("Test chime played through this laptop’s audio output.");}
+        catch (err) {soundError(err);}
+      }}>Test sound</button>
+      <span role="status">{soundStatus}</span>
+    </section>
     <div className="teams">{game.teams.map((team,i)=><section key={i}><label>Team {i+1}<input aria-label={"Team "+(i+1)+" name"} value={team.name} onChange={e=>updateTeam(i,"name",e.target.value)}/></label>
       <label>Score<input aria-label={"Team "+(i+1)+" score"} type="number" min="0" value={team.points} onChange={e=>updateTeam(i,"points",Math.max(0, Number(e.target.value)||0))}/></label></section>)}</div>
     <section className="play"><GameDisplay game={game} send={dispatch}
       setGame={update=>{if(typeof update==="function")update(latest.current);}}
       timerStarted={Boolean(game.clock.end)} timerCompleted={game.clock.completed}/></section>
-    <footer><button onClick={()=>replace(questionSet(game))}>Restart this game</button></footer>
+    <footer><button onClick={()=>replace(questionSet(game),false,game.bankName)}>Restart this game</button></footer>
   </main>;
 }
 document.title=audience?"Family Game Board · Audience":"Family Game Board · Controls";

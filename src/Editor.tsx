@@ -2,7 +2,7 @@ import { parseDeck } from "./deck";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
-export default function Editor({ initial, onSave, onCancel }) {
+export default function Editor({ initial, onSave, onPublish, onCancel }) {
   const { t } = useTranslation();
   const [error, setError] = useState("");
   const [game, setGame] = useState(() => structuredClone(initial));
@@ -275,8 +275,11 @@ export default function Editor({ initial, onSave, onCancel }) {
 
             }}
           >
-            Save questions
+            Use on this laptop
           </button>
+          <button onClick={()=>{
+            try {onPublish(parseDeck(game));} catch(err){setError(err.message);}
+          }}>Save to question bank</button>
           <button onClick={onCancel}>Cancel</button>
         </div>
       </div>
