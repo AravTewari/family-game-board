@@ -79,10 +79,14 @@ function App(){
     if(updated) persist(updated);
     cue(event.action);
   }
-  function replace(deck){
-    if (!latest.current.title || latest.current.point_awards.length || latest.current.point_tracker.some(Boolean) || latest.current.teams.some(team => team.points > 0)) {
-      if (!confirm("Start a fresh game with these questions and clear the current scores?")) return false;
-    }
+  function replace(deck, fromLink = false){
+    const current = latest.current;
+    const gameInProgress = !current.title || current.point_awards.length > 0 ||
+      current.point_tracker.some(Boolean) || current.teams.some(team => team.points > 0);
+    const replacesSavedSet = fromLink && localStorage.getItem(key) !== null &&
+      JSON.stringify(deck) !== JSON.stringify(questionSet(current));
+    if ((gameInProgress || replacesSavedSet) &&
+        !confirm("Load these questions and replace the current game on this laptop?")) return false;
     persist(newGame(deck,latest.current.teams.map(t=>t.name)));
     setLink("");setEditor(null);say("Questions loaded.");return true;
   }
@@ -91,7 +95,7 @@ function App(){
     window.addEventListener("storage",sync);
     const importLink=async()=>{
       if(audience || !location.hash.startsWith("#set=")) return;
-      try { replace(await readGameLink(location.hash)); }
+      try { replace(await readGameLink(location.hash), true); }
       catch { say("This question link could not be read. Import the JSON file instead."); }
       history.replaceState(null,"",location.pathname+location.search);
     };
