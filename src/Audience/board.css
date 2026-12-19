@@ -202,3 +202,29 @@
 }
 
 .aud-title-first, .aud-team-line .aud-fit, .aud-award-team, .aud-wordmark {font-style:italic;font-weight:700;}
+
+.aud-round .aud-rack {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-flow: column;
+}
+.aud-round .aud-rack li {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  padding-inline: 1.2vmin;
+  gap: 1.2vmin;
+}
+.aud-round .aud-blank { background: #2c478d; border-color: transparent; }
+.aud-round li:not(.aud-open) .aud-rank { grid-column: 1 / -1; }
+.aud-round .aud-shutter { display: none; }
+.aud-round .aud-answer { font-size: min(6vmin, 56cqh); line-height: 1.18; }
+.aud-round .aud-answer > span { overflow-wrap: normal; padding-block: .25em; }
+.aud-round .aud-value { min-width: 7vmin; padding-left: 1vmin; font-size: min(5vmin, 56cqh); }
+@media (orientation: portrait) {
+  .aud-round .aud-rack .aud-open {
+    grid-template-columns: 1fr auto;
+    grid-template-rows: 26% minmax(0, 1fr);
+    padding: 1.5vmin 2vmin;
+  }
+  .aud-round .aud-open .aud-rank { justify-self: start; width: min(5.5vmin, 25cqh); font-size: min(3vmin, 17cqh); }
+  .aud-round .aud-value { grid-area: 1 / 2; min-width: 0; border: 0; font-size: min(5vmin, 22cqh); }
+  .aud-round .aud-answer { grid-area: 2 / 1 / 3 / 3; text-align: center; }
+}

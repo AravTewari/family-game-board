@@ -44,6 +44,7 @@ export default function Board({ game }: { game: Game }) {
     </main>;
   }
   const roundLabel = t("round") + " " + String(game.round + 1).padStart(2, "0");
+  const rows = Math.max(4, Math.ceil(round.answers.length / 2));
   const showQuestion = !game.settings.hide_questions;
   return <main className="aud-page aud-round">
     <Masthead label={showQuestion ? roundLabel : undefined} />
@@ -54,7 +55,7 @@ export default function Board({ game }: { game: Game }) {
         <strong id="roundPointsTeamtotal">{t("number", { count: game.point_tracker?.[game.round] ?? 0 })}</strong>
       </div>
     </section>
-    <ol className="aud-rack" key={game.round} aria-label={t("Answers")}>
+    <ol className="aud-rack" style={{gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`}} key={game.round} aria-label={t("Answers")}>
       {round.answers.map((answer, i) => <li key={i} id={`answer${i}Card`} className={answer.trig ? "aud-open" : ""}>
         <span className="aud-rank" id={answer.trig ? undefined : `answer${i}UnAnswered`}>{String(i + 1).padStart(2, "0")}</span>
         {answer.trig ? <>
@@ -62,6 +63,9 @@ export default function Board({ game }: { game: Game }) {
           <span className="aud-value" id={`answer${i}PointsText`}>{t("number", { count: answer.pnt })}</span>
         </> : <span className="aud-shutter" aria-hidden="true" />}
       </li>)}
+      {Array.from({length: rows * 2 - round.answers.length}, (_, i) =>
+        <li key={`blank-${i}`} className="aud-blank" aria-hidden="true" />
+      )}
     </ol>
     <Scores teams={game.teams} />
   </main>;
