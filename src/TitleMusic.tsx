@@ -2,20 +2,20 @@ import {useEffect, useRef, useState} from "react";
 
 export default function TitleMusic({onTitle}: {onTitle: boolean}) {
   const audio = useRef<HTMLAudioElement>(null);
+  const picker = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File>();
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    if (!file) return;
     const player = audio.current!;
-    const url = URL.createObjectURL(file);
+    const url = file ? URL.createObjectURL(file) : import.meta.env.BASE_URL + "title-theme.mp3";
     player.src = url;
     return () => {
       player.pause();
       player.removeAttribute("src");
       player.load();
-      URL.revokeObjectURL(url);
+      if (file) URL.revokeObjectURL(url);
     };
   }, [file]);
 
@@ -36,13 +36,14 @@ export default function TitleMusic({onTitle}: {onTitle: boolean}) {
 
   return <section className="sound-tools" aria-label="Title music">
     <strong>Title music</strong>
-    <input type="file" aria-label="Choose title music" accept="audio/*" onChange={event => {
+    <button type="button" onClick={()=>picker.current?.click()}>Change music</button>
+    <input hidden ref={picker} type="file" aria-label="Choose title music" accept="audio/*" onChange={event => {
       const next = event.target.files?.[0];
       if (next) { setError(""); setFile(next); }
     }}/>
-    <audio ref={audio} loop onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
+    <audio ref={audio} preload="metadata" loop onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
       onError={()=>setError("Cannot play this file. Choose another audio file.")}/>
-    <button type="button" disabled={!file || !onTitle} onClick={toggle}>
+    <button type="button" disabled={!onTitle} onClick={toggle}>
       {playing ? "Pause music" : "Play music"}
     </button>
     <span role="status">{error || (!onTitle && "Select Title Card to play music.")}</span>
