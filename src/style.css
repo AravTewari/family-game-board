@@ -55,3 +55,6 @@ button:focus-visible,a:focus-visible {outline:3px solid #3867cb;outline-offset:3
 .save-set label {font-weight:600;gap:.2rem;}
 .save-set p {font-size:.92rem;}
 .save-set::backdrop {background:#1c294e70;}
+.team-options {grid-column:1/-1;display:flex;flex-wrap:wrap;gap:.35rem;}
+.team-options button {background:#ffffffab;border:1px solid #202b5035;border-radius:.4rem;padding:.35rem .55rem;color:#202b50;}
+.team-options button[aria-pressed=true] {background:#202b50;color:white;}

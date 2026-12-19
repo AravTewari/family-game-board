@@ -3,6 +3,8 @@ import {createRoot} from "react-dom/client";
 import i18n from "i18next";
 import {initReactI18next} from "react-i18next";
 import english from "./english.json";
+import Papa from "papaparse";
+import teamCSV from "../teams.csv?raw";
 import Board from "./Audience/Board";
 import FinalBoard from "./Audience/FinalBoard";
 import AwardNotice from "./Audience/AwardNotice";
@@ -20,6 +22,11 @@ import "./style.css";
 import "./Audience/board.css";
 
 i18n.use(initReactI18next).init({lng:"en",resources:{en:{translation:english}},interpolation:{escapeValue:false}});
+const roster = Papa.parse<{set:string,team:string}>(teamCSV,{header:true,skipEmptyLines:true}).data;
+function teamsFor(name:string) {
+  return roster.filter(row=>row.set===name).map(row=>row.team);
+}
+
 const audience = new URLSearchParams(location.search).has("audience");
 const blank = {rounds:[{question:"",multiply:1,answers:[{ans:"",pnt:0}]}],final_round:[],final_round_timers:[20,25]};
 function Audience({game,now}) {
@@ -91,7 +98,7 @@ function App(){
     if(updated) persist(updated);
     if (event.action !== "award_points" || updated) play(event.action);
   }
-  function replace(deck, fromLink = false, bankName = ""){
+  function replace(deck, fromLink = false, bankName = "", loadTeams = false){
     const current = latest.current;
     const gameInProgress = !current.title || current.point_awards.length > 0 ||
       current.point_tracker.some(Boolean) || current.teams.some(team => team.points > 0);
@@ -99,7 +106,9 @@ function App(){
       JSON.stringify(deck) !== JSON.stringify(questionSet(current));
     if ((gameInProgress || replacesSavedSet) &&
         !confirm("Load these questions and replace the current game on this laptop?")) return false;
-    persist({...newGame(deck,latest.current.teams.map(t=>t.name)),bankName});
+    const names = teamsFor(bankName);
+    const useDefaults = loadTeams && names.length >= 2;
+    persist({...newGame(deck,useDefaults ? names.slice(0,2) : current.teams.map(t=>t.name)),bankName});
     setLink("");setEditor(null);say("Questions loaded.");return true;
   }
   useEffect(()=>{
@@ -156,7 +165,7 @@ function App(){
     <header className="desk-head"><div><span className="wordmark">Friendly Feud</span><h1>Game controls</h1></div>
     <button className="launch" id="openGameWindowButton" onClick={openBoard}>Open audience board <span aria-hidden="true">↗</span></button></header>
     {saveDialog}
-    <QuestionBank preferredName={preferredName} changed={bankRevision} onPlay={(deck,name)=>replace(deck,false,name)}
+    <QuestionBank preferredName={preferredName} changed={bankRevision} onPlay={(deck,name)=>replace(deck,false,name,true)}
       onSave={()=>setPending({deck:questionSet(game),name:game.bankName || ""})}/>
     <section className="setup"><h2>Questions</h2><div className="tools">
       <button onClick={()=>setEditor({deck:questionSet(game),name:game.bankName || ""})}>Edit questions</button><button onClick={()=>setEditor({deck:blank,name:""})}>New set</button>
@@ -182,7 +191,13 @@ function App(){
       <span role="status">{soundStatus}</span>
     </section>
     <div className="teams">{game.teams.map((team,i)=><section key={i}><label>Team {i+1}<input aria-label={"Team "+(i+1)+" name"} value={team.name} onChange={e=>updateTeam(i,"name",e.target.value)}/></label>
-      <label>Score<input aria-label={"Team "+(i+1)+" score"} type="number" min="0" value={team.points} onChange={e=>updateTeam(i,"points",Math.max(0, Number(e.target.value)||0))}/></label></section>)}</div>
+      <label>Score<input aria-label={"Team "+(i+1)+" score"} type="number" min="0" value={team.points} onChange={e=>updateTeam(i,"points",Math.max(0, Number(e.target.value)||0))}/></label>
+      {teamsFor(game.bankName).length > 0 && <div className="team-options">
+        {teamsFor(game.bankName).map(name=><button type="button" key={name}
+          aria-label={`Team ${i+1}: ${name}`} aria-pressed={team.name===name}
+          disabled={game.teams[1-i].name===name} onClick={()=>updateTeam(i,"name",name)}>{name}</button>)}
+      </div>}
+    </section>)}</div>
     <section className="play"><GameDisplay game={game} send={dispatch}
       setGame={update=>{if(typeof update==="function")update(latest.current);}}
       timerStarted={Boolean(game.clock.end)} timerCompleted={game.clock.completed}/></section>
