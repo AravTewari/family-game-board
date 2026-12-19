@@ -144,7 +144,7 @@ function App(){
   if(editor) return <><Editor initial={editor.deck} onSave={deck=>replace(deck,false,editor.name)}
     onPublish={deck=>setPending({deck,name:editor.name})} onCancel={()=>setEditor(null)}/>{saveDialog}</>;
   function openBoard(){
-    const win=window.open("?audience","family-game-audience","popup,width=540,height=860");
+    const win=window.open("?audience&v="+new URL(import.meta.url).pathname.split("/").pop(),"family-game-audience","popup,width=540,height=860");
     if(win)win.focus();else say("Allow pop-ups for this site, then open the audience board.");
   }
   async function copyLink(){
