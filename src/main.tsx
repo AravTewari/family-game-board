@@ -57,7 +57,13 @@ function Audience({game,now}) {
       <FinalBoard title="Final round" first={game.final_round} second={game.final_round_2} hideFirst={game.hide_first_round} timer={now} total={total} win={total>=200}/> :
       <Board game={game}/>}
     {award && <AwardNotice award={award} team={game.teams[award.team]}/>}
-    {strike && <div className="strike" role="status">{'×'.repeat(strike.count)}</div>}
+    {strike && <div key={strike.id} className="strike" role="status">
+      {Array.from({length:strike.count},(_,i)=><svg key={i} viewBox="0 0 100 100" aria-label="Strike">
+        <rect x="6" y="6" width="88" height="88" rx="16" fill="#271d32" stroke="#fff4dc" strokeWidth="11"/>
+        <rect x="6" y="6" width="88" height="88" rx="16" fill="none" stroke="currentColor" strokeWidth="7"/>
+        <path d="M28 28L72 72M72 28L28 72" stroke="currentColor" strokeWidth="15" strokeLinecap="round"/>
+      </svg>)}
+    </div>}
   </div>;
 }
 function App(){

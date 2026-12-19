@@ -57,12 +57,15 @@ export default function Board({ game }: { game: Game }) {
       </div>
     </section>
     <ol className="aud-rack" style={{gridTemplateRows: `repeat(${rows}, minmax(0, 1fr))`}} key={game.round} aria-label={t("Answers")}>
-      {round.answers.map((answer, i) => <li key={i} id={`answer${i}Card`} className={answer.trig ? "aud-open" : ""}>
-        <span className="aud-rank" id={answer.trig ? undefined : `answer${i}UnAnswered`}>{String(i + 1).padStart(2, "0")}</span>
-        {answer.trig ? <>
+      {round.answers.map((answer, i) => <li key={i} id={`answer${i}Card`} className={answer.trig ? "aud-flipped" : ""}>
+        <div className="aud-face aud-cover" aria-hidden={!!answer.trig}>
+          <span className="aud-rank" id={answer.trig ? undefined : `answer${i}UnAnswered`}>{String(i + 1).padStart(2, "0")}</span>
+        </div>
+        {answer.trig && <div className="aud-face aud-open">
+          <span className="aud-rank">{String(i + 1).padStart(2, "0")}</span>
           <FittedText text={answer.ans} className="aud-answer" id={`answer${i}Answered`} />
           <span className="aud-value" id={`answer${i}PointsText`}>{t("number", { count: answer.pnt })}</span>
-        </> : <span className="aud-shutter" aria-hidden="true" />}
+        </div>}
       </li>)}
       {Array.from({length: rows * 2 - round.answers.length}, (_, i) =>
         <li key={`blank-${i}`} className="aud-blank" aria-hidden="true" />
