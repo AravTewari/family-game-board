@@ -8,6 +8,7 @@ import FinalBoard from "./Audience/FinalBoard";
 import AwardNotice from "./Audience/AwardNotice";
 import GameDisplay from "./Host/GameDisplay";
 import Editor from "./Editor";
+import TitleMusic from "./TitleMusic";
 import {QuestionBank, SaveSet} from "./QuestionBank";
 import {enableSound, playCue, stopSound} from "./sound";
 import {applyAction, clockValue, key, newGame, readSession} from "./session";
@@ -167,6 +168,7 @@ function App(){
       <button onClick={download}>Export questions</button><button onClick={copyLink}>Copy game link</button>
     </div>{message && <p className="feedback" role="status">{message}</p>}
     {link && <input className="share" aria-label="Game link with questions" readOnly value={link} onFocus={e=>e.target.select()}/>}</section>
+    <TitleMusic onTitle={game.title}/>
     <section className="sound-tools" aria-label="Sound controls">
       <strong>Game sounds</strong>
       <button type="button" aria-pressed={!muted} onClick={()=>{
