@@ -45,7 +45,8 @@ function Audience({game,now}) {
   },[award]);
   useEffect(()=>{
     const mark=game.strike;
-    if (!mark || mark.id===strikeID.current) return;
+    if (!mark) { setStrike(null); return; }
+    if (mark.id===strikeID.current) return;
     strikeID.current=mark.id; setStrike(mark);
     const id=setTimeout(()=>setStrike(null),900);
     return ()=>clearTimeout(id);
@@ -66,7 +67,7 @@ function App(){
   const [now,setNow]=useState(clockValue(game.clock));
   const file=useRef(null),credential=useRef("");
   const [pending,setPending]=useState(null),[bankRevision,refreshBank]=useState(0);
-  const [preferredName,preferSet]=useState(game.bankName || "");
+  const [preferredName,preferSet]=useState(game.bankName || roster[0]?.set || "");
   const [muted,setMuted]=useState(() => localStorage.getItem(key+":mute")==="yes");
   const [soundStatus,setSoundStatus]=useState("");
   function soundError(error) { setSoundStatus(error.message || "Select Test ringer or Test buzzer to enable audio."); }
@@ -105,10 +106,10 @@ function App(){
     const replacesSavedSet = fromLink && localStorage.getItem(key) !== null &&
       JSON.stringify(deck) !== JSON.stringify(questionSet(current));
     if ((gameInProgress || replacesSavedSet) &&
-        !confirm("Load these questions and replace the current game on this laptop?")) return false;
+        !confirm("Replace the current game and reset all scores?")) return false;
     const names = teamsFor(bankName);
-    const useDefaults = loadTeams && names.length >= 2;
-    persist({...newGame(deck,useDefaults ? names.slice(0,2) : current.teams.map(t=>t.name)),bankName});
+    const teamNames = loadTeams ? (names.length >= 2 ? names.slice(0,2) : undefined) : current.teams.map(t=>t.name);
+    persist({...newGame(deck,teamNames),bankName});
     setLink("");setEditor(null);say("Questions loaded.");return true;
   }
   useEffect(()=>{
@@ -167,6 +168,7 @@ function App(){
     {saveDialog}
     <QuestionBank preferredName={preferredName} changed={bankRevision} onPlay={(deck,name)=>replace(deck,false,name,true)}
       onSave={()=>setPending({deck:questionSet(game),name:game.bankName || ""})}/>
+    {game.bankName && <p role="status"><strong>Playing {game.bankName}</strong> · {game.teams[0].name} vs {game.teams[1].name} · {game.rounds.length} rounds</p>}
     <section className="setup"><h2>Questions</h2><div className="tools">
       <button onClick={()=>setEditor({deck:questionSet(game),name:game.bankName || ""})}>Edit questions</button><button onClick={()=>setEditor({deck:blank,name:""})}>New set</button>
       <button onClick={()=>file.current.click()}>Import questions</button>

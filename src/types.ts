@@ -39,6 +39,7 @@ export interface PointAward {
 }
 
 export interface Game {
+  bankName?: string;
   score_revision: number;
   point_awards?: PointAward[];
   settings: {theme:string; logo_url?:string; hide_questions:boolean};

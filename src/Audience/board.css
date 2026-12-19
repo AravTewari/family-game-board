@@ -111,7 +111,7 @@
 
 .aud-title {
   background: var(--enamel); color: #fff7e9;
-  grid-template-rows: 1fr auto; padding-top: 4vmin;
+  grid-template-rows: minmax(0,1fr) auto; padding-top: 4vmin;
   --ink: #fff5d5; --rule: #b3cafa; --accent: #ffbc8e;
 }
 .aud-title-art { position: relative; display: grid; place-items: center; min-height: 0; isolation: isolate; overflow: hidden; }
@@ -228,3 +228,4 @@
   .aud-round .aud-value { grid-area: 1 / 2; min-width: 0; border: 0; font-size: min(5vmin, 22cqh); }
   .aud-round .aud-answer { grid-area: 2 / 1 / 3 / 3; text-align: center; }
 }
+.aud-set { text-align:center; font:600 4vmin/1.2 Oswald,sans-serif; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }

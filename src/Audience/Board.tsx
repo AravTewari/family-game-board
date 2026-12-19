@@ -40,6 +40,7 @@ export default function Board({ game }: { game: Game }) {
             <FittedText className="aud-title-last" text="Feud" />
           </div>}
       </div>
+      {game.bankName && <div className="aud-set">{game.bankName}</div>}
       <Scores teams={game.teams} />
     </main>;
   }
