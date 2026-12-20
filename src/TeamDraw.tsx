@@ -49,12 +49,24 @@ function Reel({value,pool,position,until}:{value:string,pool:string[],position:n
 
 export function TeamDraw({draw,lineup}:{draw:Draw,lineup:Lineup}) {
   const names=draw.phase==="names";
-  const members=lineup.flatMap(team=>team.members);
+  // These extra names appear only while the reels move.
+  const members = [
+    ...lineup.flatMap(team=>team.members),
+    "Om", "Ananya Rao", "Jay", "Rohan Mehta", "Diya", "Krish", "Sai",
+    "Aarav Singh", "Ruhi", "Dev", "Nandini Shah", "Mira", "Avi", "Riya Kapoor",
+    "Ira", "Siddharth", "Veer", "Asha Patel", "Raj", "Ishaan Das", "Zoya"
+  ];
+  const teamNames = [
+    ...lineup.map(t=>t.team),
+    "Chai", "Gulab Jamun", "Peda", "Rasmalai", "Barfi", "Kaju Katli", "Lassi",
+    "Malai Kofta", "Puri", "Ladoo", "Mango Lassi", "Kheer", "Dosa", "Chaat",
+    "Rabri", "Pani Puri", "Idli", "Kalakand", "Halwa", "Mysore Pak", "Ghee"
+  ];
   return <main className="aud-page draw">
     <h1>Meet the teams</h1>
     <div className="draw-grid">
       {lineup.map(({team,members:players},i)=><section key={team}>
-        <h2>{names ? <Reel value={team} pool={lineup.map(t=>t.team)} position={i} until={draw.started+stopTime(true,i)}/> : "Team "+(i+1)}</h2>
+        <h2>{names ? <Reel value={team} pool={teamNames} position={i} until={draw.started+stopTime(true,i)}/> : "Team "+(i+1)}</h2>
         {players.map((player,j)=>{
           const position=j*lineup.length+i;
           return <Reel key={j} position={position} value={player} pool={members}
