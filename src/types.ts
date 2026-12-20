@@ -40,6 +40,7 @@ export interface PointAward {
 }
 
 export interface Game {
+  draw?: import("./TeamDraw").Draw;
   bankName?: string;
   score_revision: number;
   point_awards?: PointAward[];

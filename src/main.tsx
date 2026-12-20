@@ -5,6 +5,7 @@ import {initReactI18next} from "react-i18next";
 import english from "./english.json";
 import Papa from "papaparse";
 import teamCSV from "../teams.csv?raw";
+import {TeamDraw,DrawControls} from "./TeamDraw";
 import Board from "./Audience/Board";
 import FinalBoard from "./Audience/FinalBoard";
 import AwardNotice from "./Audience/AwardNotice";
@@ -22,9 +23,13 @@ import "./style.css";
 import "./Audience/board.css";
 
 i18n.use(initReactI18next).init({lng:"en",resources:{en:{translation:english}},interpolation:{escapeValue:false}});
-const roster = Papa.parse<{set:string,team:string}>(teamCSV,{header:true,skipEmptyLines:true}).data;
+const roster = Papa.parse<string[]>(teamCSV,{skipEmptyLines:true}).data.slice(1)
+  .map(([set,team,...members])=>({set,team,members}));
+function lineupFor(name:string) {
+  return roster.filter(row=>row.set===name);
+}
 function teamsFor(name:string) {
-  return roster.filter(row=>row.set===name).map(row=>row.team);
+  return lineupFor(name).map(row=>row.team);
 }
 
 const audience = new URLSearchParams(location.search).has("audience");
@@ -51,11 +56,13 @@ function Audience({game,now}) {
     const id=setTimeout(()=>setStrike(null),900);
     return ()=>clearTimeout(id);
   },[game.strike?.id]);
+  const lineup=lineupFor(game.bankName);
   const total=game.final_round.concat(game.final_round_2).reduce((n,a)=>n+a.points,0);
   return <div className="aud-shell" onDoubleClick={()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}>
-    {game.is_final_round && !game.title ?
+    {game.title && game.draw && lineup.length ? <TeamDraw key={game.draw.started} draw={game.draw} lineup={lineup}/> :
+      game.is_final_round && !game.title ?
       <FinalBoard title="Final round" first={game.final_round} second={game.final_round_2} hideFirst={game.hide_first_round} timer={now} total={total} win={total>=200}/> :
-      <Board game={game}/>}
+      <Board game={game} hideTeams={lineup.length>0 && !game.rounds.some(r=>r.played)}/>}
     {award && <AwardNotice award={award} team={game.teams[award.team]}/>}
     {strike && <div key={strike.id} className="strike" role="status">
       {Array.from({length:strike.count},(_,i)=><svg key={i} viewBox="0 0 100 100" aria-label="Strike">
@@ -97,6 +104,7 @@ function App(){
   },[muted]);
   function display(g){latest.current=g;setGame(g);}
   function persist(g){
+    if(!g.title) delete g.draw;
     localStorage.setItem(key,JSON.stringify(g));
     display(structuredClone(g));
   }
@@ -201,6 +209,9 @@ function App(){
       <span role="status">{soundStatus}</span>
     </section>
     </div>
+    {game.title && lineupFor(game.bankName).length>0 &&
+      <DrawControls draw={game.draw} lineup={lineupFor(game.bankName)}
+        start={draw=>persist({...latest.current,draw})}/>}
     <div className="teams">{game.teams.map((team,i)=><section key={i}><label>Team {i+1}<input aria-label={"Team "+(i+1)+" name"} value={team.name} onChange={e=>updateTeam(i,"name",e.target.value)}/></label>
       <label>Score<input aria-label={"Team "+(i+1)+" score"} type="number" min="0" value={team.points} onChange={e=>updateTeam(i,"points",Math.max(0, Number(e.target.value)||0))}/></label>
       {teamsFor(game.bankName).length > 0 && <div className="team-options">

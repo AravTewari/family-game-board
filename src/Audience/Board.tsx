@@ -27,7 +27,7 @@ export function Masthead({ label }: { label?: string }) {
   </header>;
 }
 
-export default function Board({ game }: { game: Game }) {
+export default function Board({ game, hideTeams }: { game: Game, hideTeams:boolean }) {
   const { t } = useTranslation();
   const round = game.rounds?.[game.round];
   if (game.title || !round) {
@@ -41,7 +41,7 @@ export default function Board({ game }: { game: Game }) {
           </div>}
       </div>
       {game.bankName && <div className="aud-set">{game.bankName}</div>}
-      <Scores teams={game.teams} />
+      {!hideTeams && <Scores teams={game.teams} />}
     </main>;
   }
   const roundLabel = t("round") + " " + String(game.round + 1).padStart(2, "0");

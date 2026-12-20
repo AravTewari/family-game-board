@@ -38,7 +38,7 @@ export default function GameDisplay({
 
   let current_screen;
   if (game.title) {
-    current_screen = t("title");
+    current_screen = game.draw ? "Team draw" : t("title");
   } else if (!game.is_final_round) {
     current_screen = `${t("round")} ${t("number", {
       count: game.round + 1,
@@ -88,6 +88,7 @@ export default function GameDisplay({
             id="titleCardButton"
             onClick={() => {
               game.title = true;
+              delete game.draw;
               game.round = 0;
               game.is_final_round = false;
               game.is_final_second = false;
