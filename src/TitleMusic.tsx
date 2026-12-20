@@ -1,8 +1,15 @@
 import {useEffect, useRef, useState} from "react";
 
+const volumeKey = "friendly-feud:theme-volume";
+
 export default function TitleMusic({onTitle}: {onTitle: boolean}) {
   const audio = useRef<HTMLAudioElement>(null);
   const picker = useRef<HTMLInputElement>(null);
+  const [volume, setVolume] = useState(()=>Number(localStorage.getItem(volumeKey) ?? 100));
+  useEffect(()=>{
+    audio.current!.volume = volume / 100;
+    localStorage.setItem(volumeKey, String(volume));
+  }, [volume]);
   const [file, setFile] = useState<File>();
   const [playing, setPlaying] = useState(false);
   const [error, setError] = useState("");
@@ -43,9 +50,14 @@ export default function TitleMusic({onTitle}: {onTitle: boolean}) {
     }}/>
     <audio ref={audio} preload="metadata" loop onPlaying={()=>setPlaying(true)} onPause={()=>setPlaying(false)}
       onError={()=>setError("Cannot play this file. Choose another audio file.")}/>
-    <button type="button" disabled={!onTitle} onClick={toggle}>
+    <button type="button" title={onTitle ? undefined : "Select Title Card to play music"} disabled={!onTitle} onClick={toggle}>
       {playing ? "Pause music" : "Play music"}
     </button>
-    <span role="status">{error || (!onTitle && "Select Title Card to play music.")}</span>
+    <label className="volume">Volume
+      <input type="range" aria-label="Theme music volume" min="0" max="100" value={volume}
+        aria-valuetext={volume+"%"} onChange={e=>setVolume(e.target.valueAsNumber)}/>
+      <span>{volume}%</span>
+    </label>
+    {error && <span role="alert">{error}</span>}
   </section>;
 }

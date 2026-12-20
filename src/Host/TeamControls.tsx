@@ -18,7 +18,6 @@ export default function TeamControls({ game, setGame, team, send, canAward }: Te
     return (
       <button
         id={`team${team}MistakeButton`}
-        className="rounded border-4 bg-failure-500 p-10 text-2xl text-foreground"
         onClick={() => {
           if (game.teams[team].mistakes < 3) game.teams[team].mistakes++;
           send({ action: "data", data: game });
@@ -38,7 +37,6 @@ export default function TeamControls({ game, setGame, team, send, canAward }: Te
       <button
         disabled={!canAward}
         id={`team${team}GivePointsButton`}
-        className="rounded border-4 bg-success-500 p-10 text-2xl text-foreground disabled:bg-secondary-500"
         onClick={() => send({ action: "award_points", team, round: game.round, score_revision: game.score_revision })}
       >
         {getTeamDisplayName(game.teams[team].name, team, t)}: {t("Gets Points")}

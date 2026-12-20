@@ -116,7 +116,7 @@ function App(){
     const names = teamsFor(bankName);
     const teamNames = loadTeams ? (names.length >= 2 ? names.slice(0,2) : undefined) : current.teams.map(t=>t.name);
     persist({...newGame(deck,teamNames),bankName});
-    setLink("");setEditor(null);say("Questions loaded.");return true;
+    setLink("");setEditor(null);say(loadTeams ? "" : "Questions loaded.");return true;
   }
   useEffect(()=>{
     const sync=e=>{if(e.key===key && e.newValue) display(readSession());};
@@ -174,8 +174,8 @@ function App(){
     {saveDialog}
     <QuestionBank preferredName={preferredName} changed={bankRevision} onPlay={(deck,name)=>replace(deck,false,name,true)}
       onSave={()=>setPending({deck:questionSet(game),name:game.bankName || ""})}/>
-    {game.bankName && <p role="status"><strong>Playing {game.bankName}</strong> · {game.teams[0].name} vs {game.teams[1].name} · {game.rounds.length} rounds</p>}
-    <section className="setup"><h2>Questions</h2><div className="tools">
+    {game.bankName && <p className="now-playing" role="status"><strong>Playing {game.bankName}</strong> · {game.teams[0].name} vs {game.teams[1].name} · {game.rounds.length} rounds</p>}
+    <details className="setup"><summary>Manage questions</summary><div className="tools">
       <button onClick={()=>setEditor({deck:questionSet(game),name:game.bankName || ""})}>Edit questions</button><button onClick={()=>setEditor({deck:blank,name:""})}>New set</button>
       <button onClick={()=>file.current.click()}>Import questions</button>
       <input hidden ref={file} type="file" id="gamePickerFileUpload" accept=".json,application/json" onChange={async e=>{
@@ -183,8 +183,10 @@ function App(){
         try{replace(parseDeck(JSON.parse(await item.text())));}catch(err){say("Could not load questions. "+err.message);}
       }}/>
       <button onClick={download}>Export questions</button><button onClick={copyLink}>Copy game link</button>
-    </div>{message && <p className="feedback" role="status">{message}</p>}
-    {link && <input className="share" aria-label="Game link with questions" readOnly value={link} onFocus={e=>e.target.select()}/>}</section>
+    </div>
+    {link && <input className="share" aria-label="Game link with questions" readOnly value={link} onFocus={e=>e.target.select()}/>}</details>
+    {message && <p className="feedback" role="status">{message}</p>}
+    <div className="audio-row">
     <TitleMusic onTitle={game.title}/>
     <section className="sound-tools" aria-label="Sound controls">
       <strong>Game sounds</strong>
@@ -198,6 +200,7 @@ function App(){
       <button type="button" onClick={()=>previewCue("mistake","Buzzer")}>Test buzzer</button>
       <span role="status">{soundStatus}</span>
     </section>
+    </div>
     <div className="teams">{game.teams.map((team,i)=><section key={i}><label>Team {i+1}<input aria-label={"Team "+(i+1)+" name"} value={team.name} onChange={e=>updateTeam(i,"name",e.target.value)}/></label>
       <label>Score<input aria-label={"Team "+(i+1)+" score"} type="number" min="0" value={team.points} onChange={e=>updateTeam(i,"points",Math.max(0, Number(e.target.value)||0))}/></label>
       {teamsFor(game.bankName).length > 0 && <div className="team-options">

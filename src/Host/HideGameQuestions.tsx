@@ -11,15 +11,11 @@ interface HideGameQuestionsProps {
 export default function HideGameQuestions({ game, setGame, send }: HideGameQuestionsProps) {
   const { t } = useTranslation();
 
-  const textColor = game.settings.hide_questions ? "text-foreground" : "text-foreground";
-  const buttonColor = game.settings.hide_questions ? "bg-secondary-500" : "bg-secondary-300";
   const textContent = game.settings.hide_questions ? t("Show questions") : t("Hide questions");
-  const disabledOpacity = game.is_final_round ? "opacity-50" : "";
 
   return (
     <button
       id="hideQuestionsInput"
-      className={`rounded border-4 p-10 text-2xl ${textColor} ${buttonColor} ${disabledOpacity}`}
       onClick={() => {
         setGame((prevGame) => {
           if (prevGame === null) {

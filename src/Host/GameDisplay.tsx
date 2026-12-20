@@ -54,22 +54,38 @@ export default function GameDisplay({
   console.debug("Current round:", current_round);
 
   return (
-    <div>
-      <div className="flex-col space-y-5 p-5">
-        <hr />
-        <div className="flex flex-row items-baseline justify-evenly">
-          {/* CURRENT SCREEN TEXT */}
-          <p id="currentScreenText" className="pt-5 text-center text-2xl text-foreground">
-            {" "}
-            {t("Current Screen")}: {current_screen}
-          </p>
-        </div>
+    <div className={game.is_final_round ? "" : "host-grid"}>
+      <div className="host-toolbar">
+        <p id="currentScreenText">{t("Current Screen")} · {current_screen}</p>
+          {/* ROUND SELECTOR */}
+          <select
+            aria-label="Select question"
+            id="roundSelector"
+            value={game.title || game.is_final_round ? "" : game.round}
+            onChange={(e) => {
+              game.round = parseInt(e.target.value);
+              game.is_final_round = false;
+              game.is_final_second = false;
+              game.teams[0].mistakes = 0;
+              game.teams[1].mistakes = 0;
+              game.title = false;
 
-        <div className="flex grow flex-row space-x-10">
+              send({ action: "data", data: game });
+            }}
+          >
+            <option value="" disabled>Select a question…</option>
+            {game.rounds.map((round, index) => (
+              <option value={index} key={`round-select-${index}`}>
+                {round.question}
+              </option>
+            ))}
+          </select>
+      </div>
+      <div className="host-actions">
+        <div className="screen-actions">
           {/* TITLE SCREEN BUTTON */}
           <button
             id="titleCardButton"
-            className="grow rounded border-4 bg-secondary-300 p-10 text-2xl text-foreground"
             onClick={() => {
               game.title = true;
               game.round = 0;
@@ -88,7 +104,6 @@ export default function GameDisplay({
           {game.final_round?.length > 0 ? (
             <button
               id="finalRoundButton"
-              className="grow rounded border-4 bg-secondary-300 p-10 text-2xl text-foreground"
               onClick={() => {
                 game.title = false;
                 game.is_final_round = true;
@@ -105,34 +120,11 @@ export default function GameDisplay({
             </button>
           ) : null}
 
-          {/* ROUND SELECTOR */}
-          <select
-            className="grow rounded border-4 bg-secondary-300 p-10 text-2xl text-foreground"
-            id="roundSelector"
-            value={game.round}
-            onChange={(e) => {
-              game.round = parseInt(e.target.value);
-              game.is_final_round = false;
-              game.is_final_second = false;
-              game.teams[0].mistakes = 0;
-              game.teams[1].mistakes = 0;
-              game.title = false;
-
-              send({ action: "data", data: game });
-            }}
-          >
-            {game.rounds.map((key, index) => (
-              <option value={index} key={`round-select-${index}`}>
-                {t("round")} {t("number", { count: index + 1 })}
-              </option>
-            ))}
-          </select>
         </div>
         {/* START ROUND 1 BUTTON */}
-        <div className="flex flex-row space-x-10">
+        <div className="round-actions">
           <button
             id="startRoundOneButton"
-            className="grow rounded border-4 bg-secondary-300 p-10 text-2xl text-foreground"
             onClick={() => {
               game.title = false;
               game.is_final_round = false;
@@ -147,7 +139,7 @@ export default function GameDisplay({
 
           {/* NEXT ROUND BUTTON */}
           <button
-            className="grow rounded border-4 bg-secondary-300 p-10 text-2xl text-foreground"
+
             id="nextRoundButton"
             onClick={() => {
               game.title = false;
@@ -167,16 +159,14 @@ export default function GameDisplay({
           </button>
           <button
             id="showMistakeButton"
-            className="flex grow flex-row items-center justify-center rounded border-4 bg-secondary-300 p-10 text-2xl text-foreground"
             onClick={() => {
               send({ action: "show_mistake" });
             }}
           >
-            <span aria-label="Show strike" className="text-4xl font-bold">×</span>
+            <span>Show strike</span>
           </button>
           <button
             id="resetMistakesButton"
-            className="grow rounded border-4 bg-secondary-300 p-10 text-2xl text-foreground"
             onClick={() => {
               for (const team in game.teams) {
                 game.teams[team].mistakes = 0;
@@ -190,7 +180,7 @@ export default function GameDisplay({
         </div>
 
         {/* GETS POINTS MISTAKE */}
-        <div className="grid grid-flow-col grid-rows-2 gap-5">
+        <div className="team-actions">
           <TeamControls
             canAward={canAward}
             game={game}
@@ -210,7 +200,7 @@ export default function GameDisplay({
           id="undoPointsButton"
           type="button"
           disabled={!lastAward}
-          className="inline-flex items-center gap-3 rounded border-2 border-secondary-500 px-4 py-2 text-lg text-foreground disabled:opacity-50"
+          className="inline-flex items-center gap-2"
           onClick={() => send({ action: "undo_points", score_revision: game.score_revision })}
         >
           <Undo2 size={20} aria-hidden="true" />
@@ -218,37 +208,37 @@ export default function GameDisplay({
           {lastAward && <span>· {game.teams[lastAward.team].name || t("team") + " " + (lastAward.team + 1)} +{lastAward.points} · {t("round")} {lastAward.round + 1}</span>}
         </button>
       </div>
-      <hr />
+
 
       {/* IS NOT THE FINAL ROUND */}
       {!game.is_final_round ? (
         // GAME BOARD CONTROLS
-        <div>
-          <div className="flex flex-col space-y-2 px-10 pt-5">
+        <div className="answer-desk">
+          <div className="round-info">
             {/* QUESTION */}
-            <p id="currentRoundQuestionText" className="text-3xl font-bold text-foreground">
+            <p id="currentRoundQuestionText">
               {current_round.question}
             </p>
             {/* POINT TRACKER */}
-            <div className="flex flex-row items-center justify-between space-x-5 border-4 p-2">
+            <div className="flex flex-row items-center justify-between gap-2">
               <div className="flex flex-row items-center space-x-5">
-                <h3 id="pointsText" className="text-xl  text-foreground">
+                <h3 id="pointsText">
                   {t("Points")}:{" "}
                 </h3>
-                <h3 id="pointsNumberText" className="grow text-2xl  text-foreground">
+                <h3 id="pointsNumberText">
                   {t("number", { count: game.point_tracker[game.round] })}
                 </h3>
               </div>
               <div className="flex flex-row items-center space-x-2">
-                <h3 id="multiplierText" className="text-xl text-foreground">
+                <h3 id="multiplierText">
                   {t("multiplier")}:{" "}
                 </h3>
-                <h3 className="text-2xl text-foreground">x</h3>
+                <h3>x</h3>
                 <input
                   type="number"
                   id="multiplierInput"
                   min="1"
-                  className="w-24 border-2 bg-secondary-200 p-1 text-foreground placeholder:text-secondary-900"
+
                   value={current_round.multiply}
                   placeholder={t("multiplier")}
                   onChange={(e) => {
@@ -267,16 +257,13 @@ export default function GameDisplay({
           </div>
 
           {/* GAME BOARD BUTTONS */}
-          <div className=" mx-10 mt-5 grid grid-flow-col grid-rows-4 gap-3  rounded border-4 p-3 text-white ">
+          <div className="answer-grid">
             {current_round.answers.map((x, index) => (
               <div
                 key={`answer-${index}`}
-                className={`${
-                  x.trig ? "bg-secondary-500 text-foreground" : "bg-primary-700"
-                } rounded border-2 text-2xl font-extrabold uppercase`}
               >
                 <button
-                  className="flex min-h-full min-w-full flex-row items-center justify-center p-5"
+                  aria-pressed={!!x.trig}
                   id={`question${index}Button`}
                   onClick={() => {
                     x.trig = !x.trig;
@@ -296,8 +283,8 @@ export default function GameDisplay({
                     send({ action: "data", data: game });
                   }}
                 >
-                  <div className="grow">{x.ans}</div>
-                  <div id={`answer${index}PointsText`} className="p-2">
+                  <span aria-hidden="true">{x.trig ? "✓" : index+1}</span><span>{x.ans}</span>
+                  <div id={`answer${index}PointsText`} >
                     {t("number", { count: x.pnt })}
                   </div>
                 </button>
@@ -314,7 +301,7 @@ export default function GameDisplay({
             <h2 id="finalRoundNumberText" className="py-5 text-center text-6xl text-foreground">
               {t("Final Round")} {t("number", { count: game.is_final_second ? 2 : 1 })}
             </h2>
-            <hr />
+
             <div className="flex flex-row items-center justify-evenly space-x-5 py-5">
               {/* START FINAL ROUND 2 */}
               {!game.is_final_second ? (
