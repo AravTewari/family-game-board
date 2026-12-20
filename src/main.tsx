@@ -108,7 +108,7 @@ function App(){
   function replace(deck, fromLink = false, bankName = "", loadTeams = false){
     const current = latest.current;
     const gameInProgress = !current.title || current.point_awards.length > 0 ||
-      current.point_tracker.some(Boolean) || current.teams.some(team => team.points > 0);
+      current.rounds.some(round=>round.played) || current.point_tracker.some(Boolean) || current.teams.some(team => team.points > 0);
     const replacesSavedSet = fromLink && localStorage.getItem(key) !== null &&
       JSON.stringify(deck) !== JSON.stringify(questionSet(current));
     if ((gameInProgress || replacesSavedSet) &&

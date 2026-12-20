@@ -15,6 +15,10 @@ export function readSession() {
   const data = localStorage.getItem(key);
   if (!data) return newGame(sample);
   const game = JSON.parse(data);
+  game.rounds.forEach((round, i) => {
+    round.played ??= (!game.title && !game.is_final_round && game.round === i) ||
+      round.answers.some(answer => answer.trig) || game.point_awards.some(award => award.round === i);
+  });
   if (game.title_text === "Family") game.title_text = "Friendly";
   return game;
 }
@@ -23,7 +27,10 @@ export function clockValue(clock) {
 }
 export function applyAction(game,event) {
   const {action,data,team} = event;
-  if (action === "data") return data;
+  if (action === "data") {
+    if (!data.title && !data.is_final_round) data.rounds[data.round].played = true;
+    return data;
+  }
   if (action === "award_points") {
     const amount = game.point_tracker[game.round];
     if (!amount || game.title || game.is_final_round || !game.teams[team] || event.round !== game.round ||

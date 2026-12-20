@@ -76,7 +76,7 @@ export default function GameDisplay({
             <option value="" disabled>Select a question…</option>
             {game.rounds.map((round, index) => (
               <option value={index} key={`round-select-${index}`}>
-                {round.question}
+                {round.played ? "✓ " : ""}{round.question}
               </option>
             ))}
           </select>

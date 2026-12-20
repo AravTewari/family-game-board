@@ -11,6 +11,7 @@ export interface Answer {
 }
 
 export interface Round {
+  played?: boolean;
   answers: Answer[];
   multiply: number;
   question: string;
