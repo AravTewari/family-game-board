@@ -232,3 +232,21 @@
   .aud-round .aud-answer { grid-area: 2 / 1 / 3 / 3; text-align: center; }
 }
 .aud-set { text-align:center; font:600 4vmin/1.2 Oswald,sans-serif; overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .aud-title-type { animation: title-float 6s ease-in-out infinite; }
+  .aud-orbit::after {
+    content: ""; position: absolute; offset-path: ellipse(50% 50% at center);
+    width: 5vmin; height: .55vmin; border-radius: 50%; background: #fffbe1;
+    box-shadow: 0 0 1vmin .45vmin #ffdb77, 0 0 2vmin .7vmin #ffd05e80;
+    animation: orbit-glint 14s linear infinite;
+  }
+}
+@keyframes title-float {
+  0%, 100% { translate: 0 .6vmin; }
+  50% { translate: 0 -.6vmin; }
+}
+@keyframes orbit-glint {
+  from { offset-distance: 0%; }
+  to { offset-distance: 100%; }
+}
