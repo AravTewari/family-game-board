@@ -27,3 +27,10 @@
   .rolling span {visibility:hidden;}
   .reel.landed span,.reel.rolling span {animation:none;}
 }
+.substitutes {margin-bottom:.75rem;}
+.substitutes summary {width:fit-content;cursor:pointer;font-weight:650;}
+.substitutes .tools {align-items:end;margin:.55rem 0;}
+.substitutes label {display:grid;gap:.2rem;font-weight:600;}
+.substitutes select {background:white;border:1px solid #9da7be;border-radius:.375rem;padding:.5rem;min-width:9rem;}
+.substitutes button {background:#28418a;color:white;}
+.substitutes button:disabled {opacity:.5;}

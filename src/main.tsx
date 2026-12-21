@@ -24,7 +24,7 @@ import "./Audience/board.css";
 
 i18n.use(initReactI18next).init({lng:"en",resources:{en:{translation:english}},interpolation:{escapeValue:false}});
 const roster = Papa.parse<string[]>(teamCSV,{skipEmptyLines:true}).data.slice(1)
-  .map(([set,team,...members])=>({set,team,members}));
+  .map(([set,team,...members])=>({set,team,members:members.slice(0,5),backups:members.slice(5)}));
 function lineupFor(name:string) {
   return roster.filter(row=>row.set===name);
 }
@@ -56,7 +56,7 @@ function Audience({game,now}) {
     const id=setTimeout(()=>setStrike(null),900);
     return ()=>clearTimeout(id);
   },[game.strike?.id]);
-  const lineup=lineupFor(game.bankName);
+  const lineup=game.lineup ?? lineupFor(game.bankName);
   const total=game.final_round.concat(game.final_round_2).reduce((n,a)=>n+a.points,0);
   return <div className="aud-shell" onDoubleClick={()=>(document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()).catch(()=>{})}>
     {game.title && game.draw && lineup.length ? <TeamDraw key={game.draw.started} draw={game.draw} lineup={lineup}/> :
@@ -209,8 +209,9 @@ function App(){
       <span role="status">{soundStatus}</span>
     </section>
     </div>
-    {game.title && lineupFor(game.bankName).length>0 &&
-      <DrawControls draw={game.draw} lineup={lineupFor(game.bankName)}
+    {lineupFor(game.bankName).length>0 &&
+      <DrawControls title={game.title} draw={game.draw} lineup={game.lineup ?? lineupFor(game.bankName)}
+        swap={(lineup,draw)=>persist({...latest.current,lineup,draw})}
         start={draw=>persist({...latest.current,draw})}/>}
     <div className="teams">{game.teams.map((team,i)=><section key={i}><label>Team {i+1}<input aria-label={"Team "+(i+1)+" name"} value={team.name} onChange={e=>updateTeam(i,"name",e.target.value)}/></label>
       <label>Score<input aria-label={"Team "+(i+1)+" score"} type="number" min="0" value={team.points} onChange={e=>updateTeam(i,"points",Math.max(0, Number(e.target.value)||0))}/></label>

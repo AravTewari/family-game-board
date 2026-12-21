@@ -1,5 +1,5 @@
-set,team,player1,player2,player3,player4,player5
-Anniversary,Rasgulla,Sakshi,Liza,Anju Shukla,Jolly,Nidhi
-Anniversary,Jalebi,Shashank,Ishu,Varun V.,Prerana,Kapil
-Anniversary,Kulfi,Ashish,Prashant,Shikha,Ritu,Meenu
-Anniversary,Motichoor,Tej,Richa,Aditya,Atharv,Cheshta
+set,team,player1,player2,player3,player4,player5,backup1,backup2
+Anniversary,Rasgulla,Sakshi,Liza,Anju Shukla,Jolly,Nidhi,Sagar,Swati
+Anniversary,Jalebi,Shashank,Ishu,Varun V.,Prerana,Kapil,Neeti,Vaishali
+Anniversary,Kulfi,Ashish,Prashant,Shikha,Ritu,Meenu,Aman,Ishi
+Anniversary,Motichoor,Tej,Richa,Aditya,Atharv,Cheshta,Anika,Ariv
